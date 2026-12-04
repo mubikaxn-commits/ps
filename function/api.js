@@ -1,24 +1,36 @@
 import express from 'express';
-import serverless from 'serverless-http';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import bodyParser from 'body-parser';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
 
 const app = express();
+app.use(bodyParser.json());
+app.use(bodyParser.urlencoded({ extended: true }));
+
+// Static fayllar (CSS, JS, rasmlar) dist papkasida bo'lsa:
+app.use(express.static(path.join(__dirname, '..', 'dist')));
 
 app.get('/', (req, res) => {
-  res.send('Hello, World!');
+  res.sendFile(path.join(__dirname, '..', 'dist', 'index.html'));
 });
 
-app.get('/api', (req, res) => {
-  res.json({ message: 'Bu API punkti' });
+app.get('/home', (req, res) => {
+  res.sendFile(path.join(__dirname, '..', 'dist', 'home.html'));
 });
 
-app.get('/multfilim', (req, res)=>{
-  res.json([
-    { id: 1, name: 'Tom and Jerry', year: 1940, genre: 'Comedy', rating: 8.2 },
-    { id: 2, name: 'The Lion King', year: 1994, genre: 'Animation', rating: 8.5 },
-    { id: 3, name: 'Frozen', year: 2013, genre: 'Animation', rating: 7.5 },
-    { id: 4, name: 'Shrek', year: 2001, genre: 'Animation', rating: 7.9 },
-    { id: 5, name: 'Toy Story', year: 1995, genre: 'Animation', rating: 8.3 }
-  ])
-})
+app.post('/login', (req, res) => {
+  const { username, password } = req.body;
 
-export const handler = serverless(app);
+  if (username === 'admin' && password === 'admin123') {
+    res.redirect('/home');
+  } else {
+    res.send('Login yoki parol hato!');
+  }
+});
+
+app.listen(3000, () => {
+  console.log('Server running on http://localhost:3000');
+});
